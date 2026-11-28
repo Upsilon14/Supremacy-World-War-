@@ -7,12 +7,19 @@ Brésil).
 
 ## Lancer le jeu
 
+### Mode solo (le plus simple)
+
+Ouvre simplement **`solo.html`** dans ton navigateur (double-clic sur le
+fichier) : campagne complète contre 9 IA, sans serveur ni installation.
+
+### Mode multijoueur
+
 ```bash
 npm install
 node server.js
 ```
 
-Puis ouvrir http://localhost:3000
+Puis ouvrir http://localhost:3000 — le mode solo est aussi servi sur /solo.
 
 - **Côté créateur** : renseigner le nom de commandant, activer ou non le bouton
   **Triche** (il débloque les paramètres supplémentaires à la création —
@@ -55,6 +62,7 @@ la vérification de victoire).
 - `server.js` — serveur autoritaire (état, combats, IA, économie, victoire)
 - `world-map.js` — données de la carte (210 provinces, 10 nations, production)
 - `index.html` — interface (lobby deux côtés, carte, combats, panneau triche)
+- `solo.html` — mode solo autonome (aucun serveur requis, 9 IA)
 - `test-client.js` — tests bout-en-bout (22 vérifications)
 - `play-game.js` — script de démo : joue une partie France contre 9 IA
 
