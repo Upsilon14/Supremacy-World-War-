@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supremacy — World War (SOLO)</title><style>
+:root{--bg:#101820;--panel:#1b2935;--panel2:#243544;--gold:#d4ad62;--text:#e9edf0;--muted:#9eabb5;--line:#3a4b58;--red:#b64b45;--green:#4c9b76}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Arial,sans-serif}button,input,select{font:inherit}button{background:#304657;border:1px solid #536a7b;color:white;padding:10px 13px;border-radius:5px;cursor:pointer}button:hover{filter:brightness(1.15)}button.primary{background:#9d7839;border-color:#d4ad62;color:#fff}button.danger{background:#8c3834;border-color:#bd625c}.hidden{display:none!important}.top{height:58px;background:#17232d;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}.brand{font-weight:bold;letter-spacing:2px;color:var(--gold)}.wrap{max-width:1400px;margin:auto;padding:22px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:17px;margin-bottom:15px}.hero{max-width:760px;margin:7vh auto}.hero h1{font-size:30px;color:var(--gold);letter-spacing:2px}.muted{color:var(--muted)}input,select{background:#101a22;color:white;border:1px solid var(--line);border-radius:5px;padding:11px;width:100%;margin:5px 0 12px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:15px}
+.map-world{position:relative;width:100%;aspect-ratio:2/1;background:radial-gradient(ellipse at 50% 40%,#16303e 0%,#0d1f2a 70%);border-radius:7px;overflow:hidden;border:1px solid var(--line)}.prov{position:absolute;width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.45);cursor:pointer;padding:0;transform:translate(-50%,-50%)}.prov .cnt{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:8px;line-height:1.3;background:rgba(8,14,20,.8);color:#fff;padding:0 4px;border-radius:6px;white-space:nowrap;pointer-events:none}.prov .bld{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:9px;line-height:1;pointer-events:none;white-space:nowrap;text-shadow:0 1px 2px #000}.prov:hover{z-index:3;transform:translate(-50%,-50%) scale(1.6)}.prov.selected{outline:3px solid var(--gold);z-index:2;transform:translate(-50%,-50%) scale(1.5)}.prov-src{box-shadow:0 0 0 2px var(--gold)}.prov-dst{box-shadow:0 0 0 2px #e07b5a}.earth{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nation{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid var(--line);align-items:center}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.statgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.stat{background:var(--panel2);padding:10px;border-radius:5px}.stat b{display:block;color:var(--gold);font-size:16px}.log{max-height:220px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:5px 0;border-bottom:1px solid var(--line)}.admin{border:1px solid #b64b45}.admin h3{color:#ef8d85}.tag{display:inline-block;background:#334b5c;border-radius:20px;padding:4px 8px;font-size:11px;color:#d9e3ea}.small{font-size:12px}.pick{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:10px;margin:4px 0;background:#101a22}.pick:hover{border-color:var(--gold)}.pick.sel{border-color:var(--gold);outline:2px solid rgba(212,173,98,.35)}.gameover{background:#2b1f14;border:1px solid var(--gold);border-radius:8px;padding:15px;margin-bottom:15px;text-align:center}.gameover b{color:var(--gold);font-size:19px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<div class="top"><div class="brand">SUPREMACY <span style="color:#e8edf0">WORLD WAR</span></div><div class="muted small">MODE SOLO · 210 PROVINCES · 10 NATIONS · 9 IA</div></div>
+<div class="wrap">
+<section id="lobby" class="hero panel"><h1>CAMPAGNE SOLO</h1><p class="muted">Commande une nation contre 9 intelligences artificielles. Le jeu tourne entièrement dans ton navigateur — aucun serveur requis.</p>
+<label>Ton nom de commandant</label><input id="cmdName" maxlength="22" value="Commandant">
+<h3 style="margin:16px 0 6px">Choisis ta nation</h3><div id="nationPick"></div>
+<div class="row" style="margin-top:14px"><button class="primary" id="startBtn" style="width:100%">⚔️ Commencer la campagne</button></div>
+<p id="lobbyError" class="muted"></p></section>
+<section id="game" class="hidden"><div class="row"><div><h2 id="roomTitle">Campagne solo</h2><span class="tag" id="day">Jour 1</span> <span class="tag" id="myNation">—</span> <span class="tag" id="provCount">210 provinces</span></div></div>
+<div id="gameover" class="gameover hidden"></div>
+<div class="panel"><h3>Trésor national</h3><div class="statgrid" id="resources"></div></div>
+<div class="layout"><main>
+<div class="panel"><h3>Carte stratégique mondiale</h3><div id="map" class="map-world"></div><div class="row" id="legend" style="margin-top:10px"></div></div>
+<div class="panel hidden" id="provPanel"><h3 id="provTitle">Province</h3><div class="muted small" id="provDetails"></div></div>
+<div class="panel" id="attackPanel"><h3>Ordre d'attaque</h3><div class="row"><div><label>Province de départ (à toi)</label><select id="atkFrom"></select></div><div><label>Cible adjacente</label><select id="atkTo"></select></div></div><div class="row"><div><label>Part de la garnison envoyée</label><select id="atkFraction"><option value="0.4">40 %</option><option value="0.5">50 %</option><option value="0.6" selected>60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option></select></div><div style="display:flex;align-items:flex-end"><button class="primary" id="attack">⚔️ Lancer l'attaque</button></div></div><div class="muted small" id="atkInfo"></div></div>
+<div class="panel" id="movePanel"><h3>🚚 Déplacer / séparer des troupes</h3><div class="row"><div><label>Province de départ (à toi)</label><select id="moveFrom"></select></div><div><label>Destination (à toi, adjacente)</label><select id="moveTo"></select></div></div><div class="row"><div><label>Type d'unité</label><select id="moveUnit"><option value="all">Toute la garnison</option><option value="infantry">Infanterie</option><option value="artillery">Artillerie</option><option value="tanks">Chars</option><option value="aircraft">Avions</option><option value="ships">Navires</option></select></div><div><label>Quantité (ignorée si « Toute la garnison »)</label><input id="moveAmount" type="number" min="1" value="100"></div></div><button class="primary" id="moveGo">🚚 Déplacer les troupes</button><div class="muted small" id="moveInfo"></div></div>
+<div class="panel"><h3>Ordres militaires et construction</h3><div class="row"><div><label>Recrutement</label><select id="unit"><option value="infantry">Infanterie</option><option value="artillery">Artillerie</option><option value="tanks">Chars</option><option value="aircraft">Avions</option><option value="ships">Navires (port requis)</option></select><input id="unitAmount" type="number" min="1" max="1000" value="100"><label>Province</label><select id="recruitProv"></select><button id="recruit">Recruter</button></div><div><label>Construction</label><select id="building"><option value="barracks">Caserne</option><option value="factory">Usine</option><option value="port">Port</option><option value="railway">Gare</option><option value="fort">Fort</option></select><label>Province</label><select id="buildProv"></select><button id="build">Construire</button></div></div></div>
+<div class="panel"><h3>Journal de guerre</h3><div class="log" id="log"></div></div></main>
+<aside><div class="panel"><h3>Nations en guerre</h3><div id="nations"></div></div>
+<div id="admin" class="panel admin"><h3>⚙ Commandes de triche</h3><p class="muted small">Mode solo : ces commandes ne concernent que ton navigateur.</p><label>Type de commande</label><select id="adminKind"><option value="resource">Ajouter des ressources</option><option value="troops">Ajouter des troupes</option><option value="vehicle">Ajouter des véhicules</option><option value="building">Ajouter un bâtiment</option></select><label>Quantité</label><input id="adminAmount" type="number" value="1000" min="1"><label>Ressource</label><select id="adminResource"><option value="money">Argent</option><option value="food">Nourriture</option><option value="wood">Bois</option><option value="iron">Fer</option><option value="oil">Pétrole</option><option value="coal">Charbon</option></select><label>Unité / véhicule</label><select id="adminUnit"><option value="infantry">Infanterie</option><option value="artillery">Artillerie</option><option value="tanks">Chars</option><option value="aircraft">Avions</option><option value="ships">Navires</option></select><label>Bâtiment</label><select id="adminBuilding"><option value="factory">Usine</option><option value="barracks">Caserne</option><option value="port">Port</option><option value="railway">Gare</option><option value="fort">Fort</option></select><label>Province</label><select id="adminProvince"></select><button class="danger" id="adminApply">Appliquer la commande</button></div></aside></div></section></div>
+<script src="world-map.js"></script><script>
+const RES_NAMES={food:"Nourriture",wood:"Bois",iron:"Fer",oil:"Pétrole",coal:"Charbon",money:"Argent"};
+const UNIT_LABELS={infantry:"Infanterie",artillery:"Artillerie",tanks:"Chars",aircraft:"Avions",ships:"Navires"};
+const BUILD_LABELS={barracks:"Caserne",factory:"Usine",port:"Port",railway:"Gare",fort:"Fort"};
+const BUILD_ICONS={barracks:"🏰",factory:"🏭",port:"⚓",railway:"🚉",fort:"🏯"};
+const UNIT_POWER={infantry:1,artillery:6,tanks:15,aircraft:12,ships:10};
+const UNIT_COSTS={infantry:{money:3,food:2},artillery:{money:12,iron:4},tanks:{money:40,iron:15,oil:5},aircraft:{money:50,iron:10,oil:8},ships:{money:120,wood:40,oil:12}};
+const BUILD_COSTS={barracks:{money:300,wood:100},factory:{money:600,iron:200},port:{money:400,wood:250},railway:{money:350,wood:150},fort:{money:500,iron:300}};
+const HOURS_PER_DAY=10,DAY_MS=10000,WIN_PROVINCES=150;
+const EARTH_SVG=`<svg class="earth" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><g fill="#28473b" fill-opacity="0.85" stroke="#3d6b55" stroke-width="1.5" stroke-opacity="0.6"><path d="M55,120 L70,78 L120,52 L190,42 L248,64 L236,112 L204,146 L184,188 L158,226 L134,258 L114,214 L88,164 Z"/><path d="M132,258 L152,242 L168,268 L150,290 Z"/><path d="M198,292 L256,278 L294,322 L280,382 L244,458 L214,414 L194,344 Z"/><path d="M296,42 L352,26 L384,60 L344,90 L298,72 Z"/><path d="M446,90 L464,60 L520,48 L572,58 L584,94 L556,130 L510,152 L472,122 Z"/><path d="M446,64 L462,54 L472,80 L452,86 Z"/><path d="M466,184 L560,168 L604,214 L580,284 L540,344 L496,354 L468,292 L452,232 Z"/><path d="M588,52 L700,40 L832,48 L908,90 L890,142 L838,174 L760,152 L704,184 L650,162 L604,122 L582,92 Z"/><path d="M688,190 L724,184 L716,244 L692,228 Z"/><path d="M786,222 L854,212 L874,244 L816,254 Z"/><path d="M828,320 L924,308 L944,364 L878,400 L826,368 Z"/><path d="M900,136 L928,124 L934,162 L906,174 Z"/></g></svg>`;
+const $=id=>document.getElementById(id);
+let state=null,myName="Commandant",myNationId=null,selectedProvince=null,cheats=true;
+function totalUnits(p){return Object.values(p.units).reduce((a,b)=>a+b,0)}
+function fmtUnits(n){return n>=10000?Math.round(n/1000)+"k":n>=1000?(n/1000).toFixed(1).replace(".0","")+"k":""+n}
+function buildingIcons(p){return Object.entries(p.buildings).filter(([,v])=>v>0).map(([k,v])=>`<span class="bld">${BUILD_ICONS[k]}${v>1?"×"+v:""}</span>`).join("")}
+function colorOf(nid){const n=state.nations.find(x=>x.id===nid);return n?n.color:"#5c7080"}
+function flagOf(nid){const n=state.nations.find(x=>x.id===nid);return n?n.flag:"🏳️"}
+function nameOf(nid){const n=state.nations.find(x=>x.id===nid);return n?n.name:nid}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function addLog(msg){state.log.push({time:Date.now(),msg});if(state.log.length>300)state.log.shift()}
+function garrisonPower(p){return Object.entries(p.units).reduce((a,[k,v])=>a+v*(UNIT_POWER[k]||1),0)}
+function defenseBonus(p){return (p.buildings.fort>0?1.4:1)*(p.buildings.barracks>1?1+(p.buildings.barracks-1)*0.1:1)}
+function canPay(res,cost,mult=1){return Object.entries(cost).every(([k,v])=>(res[k]||0)>=v*mult)}
+function pay(res,cost,mult=1){for(const[k,v]of Object.entries(cost))res[k]-=v*mult}
+function sendUnits(src,fraction){const sent={};for(const[k,v]of Object.entries(src.units)){const n=Math.floor(v*fraction);if(n>0)sent[k]=n}return sent}
+function subtractUnits(p,u){for(const[k,v]of Object.entries(u))p.units[k]-=v}
+function addUnits(p,u){for(const[k,v]of Object.entries(u))p.units[k]=(p.units[k]||0)+v}
+function unitsPower(u){return Object.entries(u).reduce((a,[k,v])=>a+v*(UNIT_POWER[k]||1),0)}
+function unitsCount(u){return Object.values(u).reduce((a,b)=>a+b,0)}
+function scaleUnits(u,f){const r={};for(const[k,v]of Object.entries(u)){const n=Math.floor(v*f);if(n>0)r[k]=n}return r}
+function resolveCombat(attackerId,src,dst,fraction){
+const sent=sendUnits(src,fraction);if(unitsCount(sent)===0)return;
+subtractUnits(src,sent);
+const atkPower=unitsPower(sent)*rnd(0.8,1.25);
+const defPower=garrisonPower(dst)*defenseBonus(dst)*rnd(0.8,1.25);
+const defLabel=flagOf(dst.owner)+" "+nameOf(dst.owner);
+const attacker=flagOf(attackerId)+" "+nameOf(attackerId);
+if(atkPower>defPower){
+const survivors=scaleUnits(sent,Math.max(0.15,1-defPower/(atkPower*1.8)));
+dst.owner=attackerId;dst.units=Object.fromEntries(Object.keys(dst.units).map(k=>[k,survivors[k]||0]));
+addLog(`⚔️ ${attacker} s'empare de ${dst.name} (tenue par ${defLabel}) — ${unitsCount(survivors)} soldats survivants.`);
+}else{
+dst.units=scaleUnits(dst.units,Math.max(0,1-atkPower/(defPower*1.8)));
+const survivors=scaleUnits(sent,0.5);addUnits(src,survivors);
+addLog(`🛡️ L'assaut de ${attacker} sur ${dst.name} (${defLabel}) est repoussé — ${unitsCount(survivors)} soldats rentrent à ${src.name}.`);
+}
+}
+function checkVictory(){
+if(state.over)return;
+const counts={};for(const p of state.provinces)counts[p.owner]=(counts[p.owner]||0)+1;
+const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+if(top&&top[1]>=WIN_PROVINCES){state.over=true;state.winner=nameOf(top[0]);addLog(`🏆 ${state.winner} contrôle ${top[1]} provinces et remporte la partie !`);}
+}
+function botTurn(bot){
+const nid=bot.nation;
+const mine=state.provinces.filter(p=>p.owner===nid);
+if(!mine.length)return;
+const border=mine.filter(p=>state.adjacency[p.id].some(t=>{const q=state.provinces.find(x=>x.id===t);return q.owner!==nid;}));
+const pool=border.length?border:mine;
+const tres=state.treasury[nid];
+const prov=pool.reduce((a,p)=>(garrisonPower(p)>garrisonPower(a)?p:a),pool[0]);
+const order=["infantry","infantry","artillery","tanks"];
+const unit=order[Math.floor(Math.random()*order.length)];
+const cost=UNIT_COSTS[unit];let n=0;
+while(n<1000&&canPay(tres,cost,n+50))n+=50;
+if(n>0&&canPay(tres,cost,n)){pay(tres,cost,n);prov.units[unit]+=n;}
+const src=pool.reduce((a,p)=>(garrisonPower(p)>garrisonPower(a)?p:a),pool[0]);
+const targets=state.adjacency[src.id].map(t=>state.provinces.find(x=>x.id===t)).filter(t=>t.owner!==nid);
+if(!targets.length)return;
+targets.sort((a,b)=>garrisonPower(a)-garrisonPower(b));
+const tgt=targets[0];const fraction=0.7;
+const sent=sendUnits(src,fraction);
+if(unitsPower(sent)*1.15>garrisonPower(tgt)*defenseBonus(tgt))resolveCombat(nid,src,tgt,fraction);
+}
+function dayTick(){
+if(!state||!state.started||state.over)return;
+state.day++;
+for(const nid in state.treasury){
+const tres=state.treasury[nid];
+for(const prov of state.provinces)if(prov.owner===nid)for(const k in RES_NAMES)tres[k]+=(prov.production[k]||0)*HOURS_PER_DAY;
+}
+for(const p of state.players)botTurn(p);
+addLog(`— Jour ${state.day} : production et revenus versés (${HOURS_PER_DAY} h). —`);
+checkVictory();
+render();
+}
+$("startBtn").onclick=()=>{
+const nationEl=document.querySelector(".pick.sel");
+if(!nationEl){$("lobbyError").textContent="Choisis d'abord une nation.";return;}
+myName=($("cmdName").value||"Commandant").slice(0,22);
+myNationId=nationEl.dataset.nation;
+const provinces=WorldMap.provinces.map(p=>({...p,owner:p.nation,units:{...p.units},buildings:{...p.buildings},resources:{...p.resources},production:{...p.production}}));
+const adjacency={};
+for(const p of WorldMap.provinces)adjacency[p.id]=WorldMap.provinces.filter(q=>q.id!==p.id&&Math.hypot(p.x-q.x,p.y-q.y)<=34).map(q=>q.id);
+const treasury={};
+for(const n of WorldMap.nations){const t={};for(const k in RES_NAMES)t[k]=0;for(const p of provinces)if(p.owner===n.id)for(const k in RES_NAMES)t[k]+=p.resources[k]||0;treasury[n.id]=t;}
+const tres=treasury[myNationId];for(const k in RES_NAMES)tres[k]=Math.floor(tres[k]*1.5);
+state={day:1,started:true,over:false,winner:null,myNationId,provinces,adjacency,treasury,log:[],
+nations:WorldMap.nations.map(n=>({id:n.id,name:n.name,flag:n.flag,color:n.color})),
+players:WorldMap.nations.filter(n=>n.id!==myNationId).map(n=>({nation:n.id,bot:true}))};
+addLog(`${myName} commande ${flagOf(myNationId)} ${nameOf(myNationId)}. Les 9 autres nations sont dirigées par l'IA.`);
+addLog(`La campagne commence ! Jour 1. Objectif : ${WIN_PROVINCES} provinces sur ${state.provinces.length}.`);
+$("lobby").classList.add("hidden");$("game").classList.remove("hidden");
+render();
+setInterval(dayTick,DAY_MS);
+};
+$("nationPick").innerHTML=WorldMap.nations.map(n=>`<div class="pick" data-nation="${n.id}"><span class="dot" style="background:${n.color}"></span> ${n.flag} <b>${n.name}</b> <span class="muted small">— 21 provinces</span></div>`).join("");
+document.querySelectorAll(".pick").forEach(el=>el.onclick=()=>{document.querySelectorAll(".pick").forEach(e=>e.classList.remove("sel"));el.classList.add("sel");});
+function render(){
+if(!state)return;
+$("roomTitle").textContent="Campagne solo · "+nameOf(myNationId);
+$("day").textContent="Jour "+state.day;
+$("myNation").textContent=flagOf(myNationId)+" "+nameOf(myNationId);
+$("provCount").textContent=state.provinces.filter(p=>p.owner===myNationId).length+" provinces contrôlées";
+const tres=state.treasury[myNationId];
+$("resources").innerHTML=Object.keys(RES_NAMES).map(k=>`<div class="stat"><span class="muted">${RES_NAMES[k]}</span><b>${Math.floor(tres[k]).toLocaleString("fr-FR")}</b></div>`).join("");
+const fromId=$("atkFrom").value;
+$("map").innerHTML=EARTH_SVG+state.provinces.map(p=>{
+let cls="prov";let style=`left:${p.x/10}%;top:${p.y/5}%;background:${colorOf(p.owner)}`;
+if(p.owner===myNationId)style+=";border-color:#fff";
+if(selectedProvince===p.id)cls+=" selected";
+if(fromId&&state.adjacency[fromId]&&state.adjacency[fromId].includes(p.id)&&p.owner!==myNationId)cls+=" prov-dst";
+if(fromId===p.id)cls+=" prov-src";
+return `<button class="${cls}" style="${style}" data-prov="${p.id}" title="${p.name} (${flagOf(p.owner)} ${nameOf(p.owner)}) — ${totalUnits(p).toLocaleString("fr-FR")} unités">${buildingIcons(p)}<span class="cnt">${fmtUnits(totalUnits(p))}</span></button>`}).join("");
+document.querySelectorAll("[data-prov]").forEach(b=>b.onclick=()=>{selectedProvince=b.dataset.prov;const cp=state.provinces.find(x=>x.id===selectedProvince);if(cp&&cp.owner===myNationId){$("atkFrom").value=cp.id;$("moveFrom").value=cp.id;}render();});
+$("legend").innerHTML=state.nations.map(n=>{const cnt=state.provinces.filter(p=>p.owner===n.id).length;return `<span class="tag" style="border-left:3px solid ${n.color}">${n.flag} ${n.name} : <b>${cnt}</b></span>`}).join(" ");
+const sp=state.provinces.find(p=>p.id===selectedProvince);
+$("provPanel").classList.toggle("hidden",!sp);
+if(sp){$("provTitle").textContent=sp.flag+" "+sp.name;$("provDetails").innerHTML=`Contrôlée par <b style="color:${colorOf(sp.owner)}">${nameOf(sp.owner)}</b> · Population ${sp.population.toLocaleString("fr-FR")}<br>Unités : ${Object.entries(sp.units).filter(([,v])=>v>0).map(([k,v])=>UNIT_LABELS[k]+" "+v.toLocaleString("fr-FR")).join(", ")||"aucune"}<br>Bâtiments : ${Object.entries(sp.buildings).filter(([,v])=>v>0).map(([k,v])=>BUILD_LABELS[k]+" ×"+v).join(", ")||"aucun"}<br>Production : ${Object.entries(sp.production).map(([k,v])=>RES_NAMES[k]+" +"+v+"/h").join(", ")||"—"}`;}
+$("nations").innerHTML=state.players.map(p=>`<div class="nation"><span>🤖 ${flagOf(p.nation)} ${nameOf(p.nation)}${p.nation===myNationId?" (toi)":""}</span><span><b>${state.provinces.filter(x=>x.owner===p.nation).length}</b> prov.</span></div>`).join("");
+$("log").innerHTML=state.log.slice().reverse().map(x=>`<div>${new Date(x.time).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})} · ${x.msg}</div>`).join("");
+renderProvinceSelects();renderTargets();renderMoves();
+$("adminProvince").innerHTML=state.provinces.filter(p=>p.owner===myNationId).map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+$("gameover").classList.toggle("hidden",!state.over);
+if(state.over)$("gameover").innerHTML=`🏆 <b>${state.winner} remporte la campagne !</b><br><span class="muted">Objectif de ${WIN_PROVINCES} provinces atteint (jour ${state.day}).</span>`;
+}
+function renderProvinceSelects(){
+const mine=state.provinces.filter(p=>p.owner===myNationId);
+const keep1=$("recruitProv").value,keep2=$("buildProv").value;
+$("recruitProv").innerHTML=mine.map(p=>`<option value="${p.id}" ${p.id===keep1?"selected":""}>${p.name}</option>`).join("");
+$("buildProv").innerHTML=mine.map(p=>`<option value="${p.id}" ${p.id===keep2?"selected":""}>${p.name}</option>`).join("");
+}
+function renderTargets(){
+const mine=state.provinces.filter(p=>p.owner===myNationId);
+const isBorder=p=>(state.adjacency[p.id]||[]).some(t=>{const q=state.provinces.find(x=>x.id===t);return q&&q.owner!==myNationId;});
+const keepFrom=$("atkFrom").value;
+const ordered=mine.slice().sort((a,b)=>(isBorder(a)===isBorder(b))?0:(isBorder(a)?-1:1));
+$("atkFrom").innerHTML=ordered.map(p=>`<option value="${p.id}" ${p.id===keepFrom?"selected":""}>${p.name} (${fmtUnits(totalUnits(p))} unités)</option>`).join("");
+const src=state.provinces.find(p=>p.id===$("atkFrom").value&&p.owner===myNationId);
+const keepTo=$("atkTo").value;
+const targets=src?(state.adjacency[src.id]||[]).map(t=>state.provinces.find(p=>p.id===t)).filter(p=>p&&p.owner!==myNationId):[];
+$("atkTo").innerHTML=targets.map(p=>`<option value="${p.id}" ${(p.id===keepTo||selectedProvince===p.id)?"selected":""}>${p.name} — ${flagOf(p.owner)} ${nameOf(p.owner)} (${fmtUnits(totalUnits(p))})</option>`).join("");
+$("atkInfo").textContent=`${mine.length} province(s) sous ton contrôle · cibles depuis ${src?src.name:"—"} : ${targets.length}`;
+}
+function renderMoves(){
+const mine=state.provinces.filter(p=>p.owner===myNationId);
+const keepF=$("moveFrom").value;
+$("moveFrom").innerHTML=mine.map(p=>`<option value="${p.id}" ${p.id===keepF?"selected":""}>${p.name} (${fmtUnits(totalUnits(p))} unités)</option>`).join("");
+const src=state.provinces.find(p=>p.id===$("moveFrom").value);
+const near=src?(state.adjacency[src.id]||[]).map(t=>state.provinces.find(p=>p.id===t)).filter(p=>p&&p.owner===myNationId):[];
+const keepT=$("moveTo").value;
+$("moveTo").innerHTML=near.map(p=>`<option value="${p.id}" ${p.id===keepT?"selected":""}>${p.name} (${fmtUnits(totalUnits(p))} unités)</option>`).join("")||"<option value=''>— aucune province alliée adjacente —</option>";
+$("moveInfo").textContent=`${mine.length} province(s) à toi · ${near.length} destination(s) possible(s) depuis ${src?src.name:"—"} (garnison : ${src?totalUnits(src).toLocaleString("fr-FR"):0} unités)`;
+}
+$("atkFrom").onchange=()=>{renderTargets();render();};
+$("moveFrom").onchange=()=>{renderMoves();};
+$("recruit").onclick=()=>{
+const cost=UNIT_COSTS[$("unit").value];const n=Math.max(1,Math.min(1000,Math.floor(Number($("unitAmount").value)||0)));
+const prov=state.provinces.find(p=>p.id===$("recruitProv").value&&p.owner===myNationId);
+if(!cost||!prov)return;
+if($("unit").value==="ships"&&prov.buildings.port<1){alert("Les navires exigent un port dans la province.");return;}
+const tres=state.treasury[myNationId];
+if(!canPay(tres,cost,n)){alert(`Trésor insuffisant pour ${n} ${UNIT_LABELS[$("unit").value]}.`);return;}
+pay(tres,cost,n);prov.units[$("unit").value]+=n;
+addLog(`${myName} recrute ${n} ${UNIT_LABELS[$("unit").value]} à ${prov.name}.`);render();
+};
+$("build").onclick=()=>{
+const cost=BUILD_COSTS[$("building").value];
+const prov=state.provinces.find(p=>p.id===$("buildProv").value&&p.owner===myNationId);
+if(!cost||!prov)return;
+const tres=state.treasury[myNationId];
+if(!canPay(tres,cost)){alert(`Trésor insuffisant pour un(e) ${BUILD_LABELS[$("building").value]}.`);return;}
+pay(tres,cost);prov.buildings[$("building").value]+=1;
+addLog(`${BUILD_LABELS[$("building").value]} construit à ${prov.name}.`);render();
+};
+$("attack").onclick=()=>{
+if(!state||!state.started||state.over)return;
+const src=state.provinces.find(p=>p.id===$("atkFrom").value),dst=state.provinces.find(p=>p.id===$("atkTo").value);
+if(!src||!dst||src.owner!==myNationId||dst.owner===myNationId)return;
+if(!state.adjacency[src.id].includes(dst.id)){alert(`${dst.name} n'est pas adjacente à ${src.name}.`);return;}
+resolveCombat(myNationId,src,dst,Math.min(0.9,Math.max(0.1,Number($("atkFraction").value)||0.6)));
+checkVictory();render();
+};
+$("moveGo").onclick=()=>{
+if(!state||!state.started||state.over)return;
+const src=state.provinces.find(p=>p.id===$("moveFrom").value),dst=state.provinces.find(p=>p.id===$("moveTo").value);
+if(!src||!dst||src.owner!==myNationId||dst.owner!==myNationId||src.id===dst.id){alert("Choisis deux provinces différentes qui t'appartiennent.");return;}
+if(!state.adjacency[src.id].includes(dst.id)){alert(`${dst.name} n'est pas adjacente à ${src.name}.`);return;}
+const moved={};
+if($("moveUnit").value==="all"){for(const[k,v]of Object.entries(src.units))if(v>0)moved[k]=v;}
+else{const n=Math.max(1,Math.floor(Number($("moveAmount").value)||0));
+if(src.units[$("moveUnit").value]<n){alert(`Seulement ${src.units[$("moveUnit").value]} ${UNIT_LABELS[$("moveUnit").value]} disponibles à ${src.name}.`);return;}
+moved[$("moveUnit").value]=n;}
+const total=unitsCount(moved);if(total===0)return;
+subtractUnits(src,moved);addUnits(dst,moved);
+addLog(`🚚 ${myName} déplace ${total} unités de ${src.name} vers ${dst.name}.`);render();
+};
+$("adminApply").onclick=()=>{
+if(!state||!cheats)return;
+const kind=$("adminKind").value,n=Math.max(1,Math.floor(Number($("adminAmount").value)||0));
+const tres=state.treasury[myNationId];
+const prov=state.provinces.find(p=>p.id===$("adminProvince").value&&p.owner===myNationId);
+if(kind==="resource"){const k=$("adminResource").value;tres[k]+=n;addLog(`[Triche] +${n} ${RES_NAMES[k]} dans ton trésor.`);}
+else if(kind==="troops"||kind==="vehicle"){const u=$("adminUnit").value;if(prov){prov.units[u]+=n;addLog(`[Triche] +${n} ${UNIT_LABELS[u]} à ${prov.name}.`);}}
+else if(kind==="building"){const b=$("adminBuilding").value;if(prov){prov.buildings[b]+=1;addLog(`[Triche] ${BUILD_LABELS[b]} offert à ${prov.name}.`);}}
+render();
+};
+</script></body></html>

@@ -204,6 +204,9 @@ const server = http.createServer((req, res) => {
   if (req.url === "/" || req.url.startsWith("/index")) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(fs.readFileSync(path.join(__dirname, "index.html")));
+  } else if (req.url === "/solo" || req.url === "/solo.html") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(fs.readFileSync(path.join(__dirname, "solo.html")));
   } else if (req.url === "/world-map.js") {
     res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
     res.end(fs.readFileSync(path.join(__dirname, "world-map.js")));
